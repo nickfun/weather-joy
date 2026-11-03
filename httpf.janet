@@ -2,35 +2,31 @@
 
 (def my-server (httpf/server))
 
-(defn my-debug-route
-  {:path "/debug"
-   :render-mime "text/html"
-   :route-doc "this is the debug route, it has debug code and data."}
-  "i am function doc for my-debug-route it is here"
-  [request post-data]
-  (def items [:body :data])
-  (def reqdata @{})
-  (each i items
-    (put reqdata i (request i)))
-  (printf "The keys of REQUEST param:\n%j" (keys request))
-  (printf "----")
-  (printf "POST DATA:")
-  (printf "%j" post-data)
-  (printf "REQDATA:\n%j" reqdata)
-  [:h1 "I return this data!"])
+(defn my-html-response [name]
+  [:html
+   [:head
+    [:style ".greeting { color: blue; }"]
+    [:title "Hello, " name]]
+   [:body
+    [:h1 (string/format "Hello, %s!" name)]
+    [:p
+     {:class "greeting"}
+     (string/format "Hello, %s it is nice to meet you!" name)]]])
 
-(defn my-index-route
+(defn my-debug-route
   {:path "/"
    :render-mime "text/html"
-   :doc "root of the server"}
-  "a simple index!"
+   :route-doc "this is the debug route, it has debug code and data."}
   [request post-data]
-  (def body [:body [:h1 "Welcome to httpf"]
-             [:p "I am glad you are here!"]])
+  (def name (get-in request [:query "name"] "World"))
   (setdyn :response-code 201)
-  (setdyn :response-haders @{:my-extra "hell yes extra!"})
-  body)
+  (my-html-response name))
+
+(defn my-other-route
+  {:path "/o" :render-mime "text/html"}
+  [request post-data]
+  [:body [:h1 "hello!"] [:div "world!"]])
 
 (httpf/add-bindings-as-routes my-server)
 
-(httpf/listen my-server "localhost" "8009" 3)
+(httpf/listen my-server "localhost" "8000")
